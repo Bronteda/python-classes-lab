@@ -3,6 +3,7 @@ class Game:
         self.turn = turn
         self.tie = tie
         self.winner = winner
+        self.win_tracker = {'X': 0, "O": 0}
         self.board = {
             'a1': None, 'b1': None, 'c1': None,
             'a2': None, 'b2': None, 'c2': None,
@@ -40,6 +41,7 @@ class Game:
             # print(f"a:{a} b:{b} c:{c}")
             if (self.turn == self.board[a] and self.turn == self.board[b] and self.turn == self.board[c]):
                 self.winner = self.turn
+                self.win_tracker[self.winner] += 1
                 return self.print_message()
 
     def get_move(self):
@@ -53,12 +55,15 @@ class Game:
         else:
             # change the board
             self.board[move] = self.turn
-            # check for winner before switching turn and rerendering the board
+            self.check_winner()
+            self.check_tie()
+            if self.winner is not None or self.tie:
+                return
+           # check for winner before switching turn and rerendering the board
             if (self.turn == 'X'):
                 self.turn = "O"
             else:
                 self.turn = 'X'
-
 
     def check_tie(self):
         for i in self.board:
@@ -68,21 +73,35 @@ class Game:
             self.tie = True
 
     def render(self):
-        #this will only show board and message
+        # this will only show board and message
         self.print_board()
         self.print_message()
 
     def play_game(self):
         print("Welcome To Tic-Tac-Toe")
-        #game is being controlled here 
+        # game is being controlled here
         while self.winner is None and not self.tie:
+            self.check_tie()
+            self.check_winner()
             self.print_board()
             self.print_message()
             self.get_move()
-            self.check_tie()
-            self.check_winner()
         self.print_board()
         self.print_message()
+        print(f"X: {self.win_tracker['X']} O: {self.win_tracker['O']}")
+        play_again = input("Want to play again (yes/no) ?").lower()
+        if (play_again == 'yes'):
+            self.turn = 'X'
+            self.tie = False
+            self.winner = None
+            self.board = {
+                'a1': None, 'b1': None, 'c1': None,
+                'a2': None, 'b2': None, 'c2': None,
+                'a3': None, 'b3': None, 'c3': None,
+            }
+            self.play_game()
+        else:
+            return
 
 
 game_instance = Game()
